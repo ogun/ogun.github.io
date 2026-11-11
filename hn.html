@@ -64,7 +64,12 @@
     .empty { text-align: center; color: var(--muted); padding: 40px 0; }
 
     @media (max-width: 480px) {
-      .reload { margin-left: 0; }
+      main { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+      main > :not(header, .controls) { grid-column: 1 / -1; }
+      .controls { margin-bottom: 0; }
+      .group button { padding: 7px 9px; }
+      h1 { font-size: 0; }
+      header .sub, header .links, #modeToggle, .sort, .reload, .status:not(.error) { display: none; }
       .item { grid-template-columns: 44px 1fr; padding: 10px; }
     }
   </style>
