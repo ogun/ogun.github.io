@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a1017">
+<title>Puan Durumu · Süper Lig &amp; 1. Lig</title>
+<meta name="description" content="Süper Lig ve 1. Lig puan durumu. Canlı güncellenen sıralama, averaj ve puanlar.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2300e676'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%2306100c' stroke-width='4'/%3E%3Cpath d='M32 20l10 7.3-3.8 11.8H25.8L22 27.3 32 20z' fill='%2306100c'/%3E%3Cpath d='M32 20v-9M42 27.3l8.5-2.8M38.2 39.1l5.3 7M25.8 39.1l-5.3 7M22 27.3l-8.5-2.8' stroke='%2306100c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0a1017;
+    --bg-soft: #0e1620;
+    --panel: #121c27;
+    --panel-hover: #172330;
+    --line: #223140;
+    --line-soft: rgba(255, 255, 255, .055);
+    --text: #e8eef5;
+    --text-soft: #c3d2df;
+    --muted: #8497a9;
+    --green: #00e676;
+    --green-deep: #00b85b;
+    --live: #ff4d5e;
+    --live-soft: rgba(255, 77, 94, .12);
+    --radius: 14px;
+    --shadow: 0 8px 26px rgba(0, 0, 0, .22);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 520px at 12% -12%, rgba(0, 230, 118, .075), transparent 62%),
+      radial-gradient(900px 460px at 100% -8%, rgba(55, 125, 255, .06), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; }
+  button { font: inherit; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* top loading bar */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 2px;
+    z-index: 100;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s ease;
+  }
+  .progress.active { opacity: 1; }
+  .progress::before {
+    content: "";
+    display: block;
+    width: 38%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    box-shadow: 0 0 10px rgba(0, 230, 118, .7);
+    animation: progress-slide 1s linear infinite;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(10, 16, 23, .9);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: #06100c;
+    background: linear-gradient(145deg, var(--green), var(--green-deep));
+    box-shadow: 0 0 26px rgba(0, 230, 118, .24);
+  }
+  .brand-icon svg { width: 25px; height: 25px; display: block; }
+  .brand-text { min-width: 0; }
+  .brand-text h1 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    font-weight: 800;
+  }
+  .brand-text p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .updated {
+    color: var(--muted);
+    font-size: 11.5px;
+    white-space: nowrap;
+    margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text-soft);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background .16s ease, border-color .16s ease, color .16s ease, transform .16s ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--panel-hover);
+    border-color: #354a5f;
+    color: var(--text);
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn[hidden] { display: none !important; }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px 20px 24px;
+  }
+
+  .status:empty { display: none; }
+  .status { margin-bottom: 14px; }
+  .error-card,
+  .error-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 15px;
+    border: 1px solid rgba(255, 77, 94, .34);
+    background: var(--live-soft);
+    border-radius: 12px;
+    color: #ffb7be;
+    font-size: 13.5px;
+  }
+  .error-banner { padding: 10px 13px; font-size: 12.5px; }
+  .error-card .btn,
+  .error-banner .btn {
+    border-color: rgba(255, 77, 94, .4);
+    background: rgba(255, 77, 94, .13);
+    color: #ffd2d6;
+  }
+
+  .boards { display: flex; flex-direction: column; gap: 26px; }
+  .board { min-width: 0; }
+  .board-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 3px 10px;
+    flex-wrap: wrap;
+  }
+  .board-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .085em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .board-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(0, 230, 118, .09);
+  }
+  .board-dot.muted-dot {
+    background: #5c6e7f;
+    box-shadow: none;
+    animation: none;
+  }
+  .board-count {
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .055);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .board-meta {
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  .board-toggle { margin-left: auto; padding: 6px 9px; font-size: 11.5px; }
+  .board-empty {
+    padding: 18px 16px;
+    border: 1px dashed #2a3a4a;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .012);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .leagues { display: flex; flex-direction: column; gap: 10px; }
+
+  .league {
+    background: linear-gradient(180deg, #131e29, #101923);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .league:hover { border-color: #2d4154; }
+  .league.open {
+    border-color: rgba(0, 230, 118, .28);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .3), 0 0 0 1px rgba(0, 230, 118, .03);
+  }
+
+  .league-head {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .league-head:hover { background: rgba(255, 255, 255, .026); }
+  .league-head:focus-visible {
+    outline: 2px solid var(--green);
+    outline-offset: -3px;
+    border-radius: 10px;
+  }
+  .league-logo {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3));
+  }
+  .league-title { min-width: 0; }
+  .league-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .league-country {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .league-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .count-badge {
+    min-width: 26px;
+    height: 23px;
+    padding: 0 7px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .055);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .chevron {
+    width: 17px;
+    height: 17px;
+    flex: none;
+    color: var(--muted);
+    transition: transform .25s ease, color .25s ease;
+  }
+  .league.open .chevron {
+    transform: rotate(180deg);
+    color: var(--green);
+  }
+
+  .league-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .28s cubic-bezier(.2, .7, .25, 1);
+  }
+  .league.open .league-body { grid-template-rows: 1fr; }
+  .league-inner {
+    overflow: hidden;
+    border-top: 1px solid transparent;
+    transition: border-color .2s ease;
+  }
+  .league.open .league-inner { border-top-color: var(--line); }
+
+  /* standings table */
+  .table-wrap { width: 100%; }
+  .standings-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+  }
+  .standings-table col.col-rank { width: 44px; }
+  .standings-table col.col-num { width: 42px; }
+  .standings-table col.col-diff { width: 50px; }
+  .standings-table col.col-pts { width: 46px; }
+
+  .standings-table thead th {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, .024);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .standings-table thead th.rank-col,
+  .standings-table thead th.num { text-align: center; }
+  .standings-table thead th.team-col { text-align: left; padding-left: 14px; }
+  .standings-table thead th abbr {
+    text-decoration: none;
+    cursor: help;
+  }
+
+  .standing-row { transition: background .15s ease; }
+  .standing-row:hover { background: rgba(255, 255, 255, .028); }
+  .standing-row td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--text-soft);
+    font-size: 13.5px;
+    line-height: 1.25;
+  }
+  .standing-row:last-child td { border-bottom: 0; }
+
+  .standing-row td.rank-col {
+    position: relative;
+    padding-left: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+  }
+  .standing-row.has-zone td.rank-col { color: var(--zone); }
+  .standing-row.has-zone td.rank-col::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--zone);
+  }
+
+  .standing-row td.team-col {
+    padding-left: 4px;
+    min-width: 0;
+  }
+  .team-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .team-logo {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    object-fit: contain;
+    display: block;
+  }
+  .team-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #dbe6ef;
+    font-size: 13.5px;
+    font-weight: 650;
+  }
+  .team-abbr {
+    flex: none;
+    margin-left: auto;
+    color: #6f8293;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  .standing-row td.num {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .standing-row td.diff {
+    font-weight: 700;
+    color: #9fb2c3;
+  }
+  .standing-row td.diff.positive { color: #7bdba0; }
+  .standing-row td.diff.negative { color: #e08a92; }
+  .standing-row td.pts {
+    text-align: center;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .standing-row td.pts-col,
+  .standings-table thead th.pts-col { background: rgba(255, 255, 255, .014); }
+
+  .zone-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 10px 14px 11px;
+    border-top: 1px solid var(--line);
+    background: rgba(255, 255, 255, .014);
+  }
+  .zone-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.2;
+  }
+  .zone-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--zone-color, var(--muted));
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .045);
+  }
+
+  .league-failed {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 15px;
+    border: 1px dashed rgba(255, 77, 94, .32);
+    border-radius: 12px;
+    background: rgba(255, 77, 94, .06);
+    color: #ffb7be;
+    font-size: 13px;
+  }
+
+  .empty {
+    padding: 72px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty svg {
+    width: 44px;
+    height: 44px;
+    opacity: .5;
+  }
+  .empty h2 {
+    margin: 14px 0 4px;
+    color: var(--text-soft);
+    font-size: 16px;
+  }
+  .empty p { margin: 0; font-size: 13px; }
+
+  .skeleton-row {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 30px 1fr 38px;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    margin-bottom: 10px;
+  }
+  .skeleton-row::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .055), transparent);
+    animation: shimmer 1.35s infinite;
+  }
+  .sk-circle { width: 28px; height: 28px; border-radius: 50%; background: #1c2937; }
+  .sk-lines { display: flex; flex-direction: column; gap: 7px; }
+  .sk-line { height: 9px; border-radius: 99px; background: #1c2937; }
+  .sk-line.short { width: 38%; }
+  .sk-pill { width: 38px; height: 23px; border-radius: 7px; background: #1c2937; }
+
+  footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+    color: #637586;
+    font-size: 11.5px;
+    line-height: 1.7;
+  }
+  footer a {
+    color: #8195a7;
+    text-decoration: none;
+    border-bottom: 1px dotted rgba(129, 149, 167, .5);
+  }
+  footer a:hover { color: var(--green); border-bottom-color: var(--green); }
+
+  @keyframes progress-slide {
+    from { transform: translateX(-110%); }
+    to { transform: translateX(360%); }
+  }
+  @keyframes shimmer {
+    to { transform: translateX(100%); }
+  }
+
+  @media (max-width: 640px) {
+    .topbar-inner { padding: 11px 14px; gap: 10px; }
+    .brand-icon { width: 37px; height: 37px; border-radius: 11px; }
+    .brand-icon svg { width: 22px; height: 22px; }
+    .brand-text h1 { font-size: 18.5px; }
+    .brand-text p { font-size: 11.5px; }
+    .controls { width: 100%; justify-content: flex-end; gap: 7px; }
+    .updated { margin-right: auto; }
+    .page { padding: 14px 10px 20px; }
+    .boards { gap: 22px; }
+    .board-head { gap: 8px; padding-bottom: 8px; }
+    .board-title { font-size: 11px; }
+    .board-meta { font-size: 10.5px; }
+    .board-toggle { padding: 6px 8px; font-size: 10.5px; }
+    .league-head { grid-template-columns: 27px minmax(0, 1fr) auto; gap: 10px; padding: 11px 12px; }
+    .league-logo { width: 23px; height: 23px; }
+    .league-name { font-size: 14px; }
+    .league-country { font-size: 10.5px; }
+    .count-badge { min-width: 24px; height: 21px; padding: 0 6px; font-size: 10.5px; }
+    .standings-table col.col-rank { width: 38px; }
+    .standings-table col.col-num { width: 34px; }
+    .standings-table col.col-diff { width: 40px; }
+    .standings-table col.col-pts { width: 38px; }
+    .standings-table thead th { padding: 8px 4px; font-size: 9.5px; }
+    .standings-table thead th.team-col { padding-left: 12px; }
+    .standing-row td { padding: 8px 4px; font-size: 12.5px; }
+    .standing-row td.rank-col { padding-left: 12px; font-size: 11.5px; }
+    .standing-row td.team-col { padding-left: 2px; }
+    .team-logo { width: 18px; height: 18px; }
+    .team-name { font-size: 12.5px; }
+    .team-wrap { gap: 7px; }
+    .team-abbr { display: none; }
+    .standing-row td.pts { font-size: 13px; }
+    .zone-legend { padding: 9px 12px 10px; gap: 5px 12px; }
+    footer { padding: 0 14px 32px; }
+  }
+
+  @media (max-width: 560px) {
+    .standings-table col.col-goals { visibility: collapse; }
+  }
+
+  @media (max-width: 390px) {
+    .updated { display: none; }
+    .btn { padding: 8px 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .league-body { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="3.5" width="16" height="17" rx="2.4" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M8 7.5h2M13 7.5h3M8 11.5h2M13 11.5h3M8 15.5h2M13 15.5h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>Puan Durumu</h1>
+        <p id="summary">Süper Lig &middot; 1. Lig yükleniyor&hellip;</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <span class="updated" id="updated"></span>
+      <a class="btn" href="live-scores.html" title="Canlı skorlar">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 7.5l3 2.2-1.1 3.6H10L9 9.7l3-2.2z" fill="currentColor"/>
+        </svg>
+        <span>Canlı Skorlar</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+
+  <div id="boards" class="boards" aria-label="Puan durumu"></div>
+
+  <div id="empty" class="empty" hidden>
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="3.5" width="16" height="17" rx="2.4" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M8 8h2M13 8h3M8 12h2M13 12h3M8 16h2M13 16h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <h2>Puan durumu yok</h2>
+    <p>Puan durumu şu anda yüklenemiyor. Biraz sonra tekrar deneyin.</p>
+  </div>
+
+  <noscript>
+    <p style="padding:24px;text-align:center;color:#8497a9">Bu sayfa puan durumunu yüklemek için JavaScript gerektirir.</p>
+  </noscript>
+</main>
+
+<footer>
+  Veriler <a href="https://www.milliyet.com.tr/spor" target="_blank" rel="noopener noreferrer">Milliyet Spor</a> kaynağından alınmıştır.
+  &middot; <a href="live-scores.html">Canlı skorlar</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var API_HOSTS = [
+    "https://fast.hurriyet.com.tr",
+    "https://fast.fanatik.com.tr",
+    "https://fast.milliyet.com.tr"
+  ];
+  var LOGO_CDN = "https://fast-images.fanatik.com.tr";
+  var TEAM_PLACEHOLDER = LOGO_CDN + "/football/app/team-logo-placeholder.png";
+  var STORAGE_KEY = "standings:open:v1";
+
+  var LEAGUES = [
+    { key: "super-lig", id: 52, name: "Süper Lig" },
+    { key: "1-lig", id: 98, name: "1. Lig" }
+  ];
+
+  var boardsEl = document.getElementById("boards");
+  var statusEl = document.getElementById("status");
+  var emptyEl = document.getElementById("empty");
+  var summaryEl = document.getElementById("summary");
+  var updatedEl = document.getElementById("updated");
+  var progressEl = document.getElementById("progress");
+
+  var timeFmt = new Intl.DateTimeFormat("tr-TR", {
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+  });
+
+  var openState = loadOpenState();
+  var cached = {};
+  var hasData = false;
+  var lastFingerprint = "";
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  function loadOpenState() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveOpenState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(openState));
+    } catch (err) {
+      /* storage can be unavailable in private mode */
+    }
+  }
+
+  function isOpen(key) {
+    return openState[key] !== false;
+  }
+
+  function resolveLogo(path, fallback) {
+    if (!path || typeof path !== "string") return fallback;
+    if (/^https?:\/\//i.test(path)) return path;
+    if (path.indexOf("//") === 0) return "https:" + path;
+    return LOGO_CDN + (path.charAt(0) === "/" ? path : "/" + path);
+  }
+
+  function makeImage(src, fallback, className, alt) {
+    var img = document.createElement("img");
+    img.className = className;
+    img.src = src;
+    img.alt = alt || "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    if (fallback && fallback !== src) {
+      img.addEventListener("error", function onError() {
+        img.removeEventListener("error", onError);
+        img.src = fallback;
+      });
+    }
+    return img;
+  }
+
+  function leagueLogoUrl(id) {
+    return LOGO_CDN + "/soccer/league/" + id + ".png";
+  }
+
+  function splitLeagueName(raw, fallback) {
+    var name = (raw || fallback || "").trim();
+    var season = "";
+    var match = name.match(/^(.*?)\s+(\d{2}\/\d{2})$/);
+    if (match) {
+      name = match[1];
+      season = match[2];
+    }
+    return { name: name || fallback, season: season };
+  }
+
+  function zoneColor(outcome) {
+    if (!outcome) return null;
+    var text = outcome.toLocaleLowerCase("tr");
+    if (text.indexOf("düşme") !== -1) return "#ff4d5e";
+    if (text.indexOf("eleme playoff") !== -1) return "#ffa64d";
+    if (text.indexOf("yükselme playoff") !== -1) return "#77b8ff";
+    if (text.indexOf("şampiyonlar") !== -1) {
+      return text.indexOf("ön eleme") !== -1 ? "#77b8ff" : "#4d9fff";
+    }
+    if (text.indexOf("avrupa") !== -1) return "#ffa64d";
+    if (text.indexOf("konferans") !== -1) return "#35d6b4";
+    if (text.indexOf("yükselme") !== -1) return "#00e676";
+    return "#8aa2b8";
+  }
+
+  function makeChevron() {
+    var wrap = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    wrap.setAttribute("class", "chevron");
+    wrap.setAttribute("viewBox", "0 0 24 24");
+    wrap.setAttribute("fill", "none");
+    wrap.setAttribute("aria-hidden", "true");
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M6 9l6 6 6-6");
+    path.setAttribute("stroke", "currentColor");
+    path.setAttribute("stroke-width", "2");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    wrap.appendChild(path);
+    return wrap;
+  }
+
+  function teamCount(leagues) {
+    return leagues.reduce(function (total, league) {
+      return total + (league && league.rows ? league.rows.length : 0);
+    }, 0);
+  }
+
+  function seasonLabel(leagues) {
+    var seen = [];
+    leagues.forEach(function (league) {
+      if (league && league.season && seen.indexOf(league.season) === -1) seen.push(league.season);
+    });
+    return seen.join(" / ");
+  }
+
+  function createBoardHead(leagues, countValue) {
+    var head = el("div", "board-head");
+    var heading = el("h2", "board-title");
+    var dot = el("span", "board-dot");
+    dot.setAttribute("aria-hidden", "true");
+    heading.appendChild(dot);
+    heading.appendChild(el("span", "", "Puan Durumu"));
+    heading.appendChild(document.createTextNode(" "));
+    var count = el("span", "board-count", String(countValue));
+    count.title = countValue + " lig";
+    heading.appendChild(count);
+    heading.setAttribute("aria-label", "Puan Durumu, " + countValue + " lig");
+    head.appendChild(heading);
+
+    var total = teamCount(leagues);
+    var season = seasonLabel(leagues);
+    var metaText = total + " takım" + (season ? " · " + season : "");
+    var meta = el("span", "board-meta", metaText);
+    head.appendChild(document.createTextNode(" "));
+    head.appendChild(meta);
+
+    var toggle = el("button", "btn board-toggle", "Tümünü kapat");
+    toggle.type = "button";
+    toggle.addEventListener("click", function () {
+      toggleBoard(head.closest(".board"));
+    });
+    head.appendChild(toggle);
+    return head;
+  }
+
+  function updateBoardToggle(board) {
+    if (!board) return;
+    var button = board.querySelector(".board-toggle");
+    if (!button) return;
+    var cards = board.querySelectorAll(".league[data-key]");
+    var anyOpen = false;
+    Array.prototype.forEach.call(cards, function (card) {
+      if (card.classList.contains("open")) anyOpen = true;
+    });
+    button.textContent = anyOpen ? "Tümünü kapat" : "Tümünü aç";
+  }
+
+  function toggleBoard(board) {
+    if (!board) return;
+    var cards = board.querySelectorAll(".league[data-key]");
+    var anyOpen = false;
+    Array.prototype.forEach.call(cards, function (card) {
+      if (card.classList.contains("open")) anyOpen = true;
+    });
+    Array.prototype.forEach.call(cards, function (card) {
+      setCardOpen(card, !anyOpen);
+    });
+  }
+
+  function setCardOpen(card, open) {
+    card.classList.toggle("open", open);
+    openState[card.getAttribute("data-key")] = open;
+    saveOpenState();
+    var head = card.querySelector(".league-head");
+    var body = card.querySelector(".league-body");
+    if (head) head.setAttribute("aria-expanded", String(open));
+    if (body) {
+      body.setAttribute("aria-hidden", String(!open));
+      Array.prototype.forEach.call(body.querySelectorAll(".league-inner"), function (inner) {
+        inner.inert = !open;
+      });
+    }
+    updateBoardToggle(card.closest(".board"));
+  }
+
+  function createLeagueCard(league) {
+    var key = league.key;
+    var open = isOpen(key);
+    var panelId = "standings-body-" + key;
+    var section = el("section", "league" + (open ? " open" : ""));
+    section.setAttribute("data-key", key);
+
+    var head = el("button", "league-head");
+    head.type = "button";
+    head.setAttribute("aria-expanded", String(open));
+    head.setAttribute("aria-controls", panelId);
+    head.setAttribute("aria-label", league.name + (league.country ? ", " + league.country : "") + " puan durumu");
+
+    head.appendChild(makeImage(league.logo, leagueLogoUrl(league.id), "league-logo", ""));
+
+    var title = el("span", "league-title");
+    title.appendChild(el("span", "league-name", league.name));
+    var sub = el("span", "league-country");
+    var subText = league.country || "Türkiye";
+    if (league.season) subText += " · " + league.season;
+    sub.appendChild(el("span", "", subText));
+    title.appendChild(sub);
+    head.appendChild(title);
+
+    var meta = el("span", "league-meta");
+    var count = el("span", "count-badge", String(league.rows.length));
+    count.title = league.rows.length + " takım";
+    meta.appendChild(count);
+    meta.appendChild(makeChevron());
+    head.appendChild(meta);
+
+    head.addEventListener("click", function () {
+      setCardOpen(section, !section.classList.contains("open"));
+    });
+
+    var body = el("div", "league-body");
+    body.id = panelId;
+    body.setAttribute("aria-hidden", String(!open));
+
+    var inner = el("div", "league-inner");
+    inner.inert = !open;
+
+    inner.appendChild(createTable(league));
+    var legend = createLegend(league.rows);
+    if (legend) inner.appendChild(legend);
+
+    body.appendChild(inner);
+    section.appendChild(head);
+    section.appendChild(body);
+    return section;
+  }
+
+  function createTable(league) {
+    var wrap = el("div", "table-wrap");
+    var table = el("table", "standings-table");
+    table.appendChild(el("caption", "sr-only", league.name + " puan durumu, " + league.season));
+
+    var colgroup = document.createElement("colgroup");
+    ["col-rank", "col-team", "col-num", "col-num col-goals", "col-num col-goals", "col-num col-diff", "col-num col-pts"]
+      .forEach(function (cls) {
+        var col = document.createElement("col");
+        col.className = cls;
+        colgroup.appendChild(col);
+      });
+    table.appendChild(colgroup);
+
+    var thead = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    headRow.appendChild(makeTh("#", "rank-col", "Sıra"));
+    headRow.appendChild(makeTh("Takım", "team-col", "Takım"));
+    headRow.appendChild(makeTh("O", "num", "Oynanan maç"));
+    headRow.appendChild(makeTh("G", "num goals-col", "Attığı gol"));
+    headRow.appendChild(makeTh("Y", "num goals-col", "Yediği gol"));
+    headRow.appendChild(makeTh("AV", "num", "Averaj"));
+    headRow.appendChild(makeTh("P", "num pts-col", "Puan"));
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    league.rows.forEach(function (row) {
+      tbody.appendChild(createRow(row));
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function makeTh(label, className, title) {
+    var th = el("th", className);
+    th.scope = "col";
+    var abbr = el("abbr", "", label);
+    abbr.title = title;
+    th.appendChild(abbr);
+    return th;
+  }
+
+  function createRow(row) {
+    var tr = el("tr", "standing-row");
+    var color = zoneColor(row.currentOutcome);
+    if (color) {
+      tr.classList.add("has-zone");
+      tr.style.setProperty("--zone", color);
+    }
+
+    var rank = el("td", "rank-col", String(row.rank));
+    if (row.currentOutcome) rank.title = row.currentOutcome;
+    tr.appendChild(rank);
+
+    var team = el("td", "team-col");
+    var wrap = el("div", "team-wrap");
+    wrap.appendChild(makeImage(resolveLogo(row.logo, TEAM_PLACEHOLDER), TEAM_PLACEHOLDER, "team-logo", ""));
+    wrap.appendChild(el("span", "team-name", row.teamName));
+    if (row.teamAbbreviation) wrap.appendChild(el("span", "team-abbr", row.teamAbbreviation));
+    team.appendChild(wrap);
+    tr.appendChild(team);
+
+    tr.appendChild(el("td", "num", String(row.gamesPlayed)));
+    tr.appendChild(el("td", "num goals-col", String(row.goalsFor)));
+    tr.appendChild(el("td", "num goals-col", String(row.goalsAgainst)));
+
+    var diffCell = el("td", "num diff", (row.goalsDiff > 0 ? "+" : "") + row.goalsDiff);
+    if (row.goalsDiff > 0) diffCell.classList.add("positive");
+    else if (row.goalsDiff < 0) diffCell.classList.add("negative");
+    tr.appendChild(diffCell);
+
+    tr.appendChild(el("td", "num pts pts-col", String(row.points)));
+    return tr;
+  }
+
+  function createLegend(rows) {
+    var seen = {};
+    var items = [];
+    rows.forEach(function (row) {
+      if (!row.currentOutcome || seen[row.currentOutcome]) return;
+      seen[row.currentOutcome] = true;
+      items.push(row.currentOutcome);
+    });
+    if (!items.length) return null;
+
+    var legend = el("div", "zone-legend");
+    legend.setAttribute("aria-label", "Renk açıklamaları");
+    items.forEach(function (label) {
+      var item = el("span", "zone-item");
+      var dot = el("span", "zone-dot");
+      dot.style.setProperty("--zone-color", zoneColor(label));
+      dot.setAttribute("aria-hidden", "true");
+      item.appendChild(dot);
+      item.appendChild(el("span", "", label));
+      legend.appendChild(item);
+    });
+    return legend;
+  }
+
+  function createFailedCard(league, message) {
+    var card = el("div", "league-failed");
+    card.appendChild(el("span", "", league.name + " puan durumu yüklenemedi" + (message ? ": " + message : ".")));
+    var retry = el("button", "btn", "Tekrar dene");
+    retry.type = "button";
+    retry.addEventListener("click", function () { load(); });
+    card.appendChild(retry);
+    return card;
+  }
+
+  function render() {
+    var leagues = LEAGUES.map(function (league) {
+      return cached[league.key] || null;
+    });
+    var available = leagues.filter(Boolean);
+
+    if (!available.length) {
+      boardsEl.textContent = "";
+      emptyEl.hidden = false;
+      summaryEl.textContent = "Puan durumu yüklenemedi";
+      return;
+    }
+
+    emptyEl.hidden = true;
+    boardsEl.textContent = "";
+
+    var board = el("section", "board board-standings");
+    board.setAttribute("data-board", "standings");
+    board.appendChild(createBoardHead(available, available.length));
+
+    var list = el("div", "leagues");
+    LEAGUES.forEach(function (league) {
+      var data = cached[league.key];
+      if (data) {
+        list.appendChild(createLeagueCard(data));
+      } else {
+        list.appendChild(createFailedCard(league, ""));
+      }
+    });
+    board.appendChild(list);
+    boardsEl.appendChild(board);
+
+    renderSummary(available);
+    updateBoardToggle(board);
+  }
+
+  function renderSummary(available) {
+    var total = teamCount(available);
+    var season = seasonLabel(available);
+    summaryEl.textContent = "";
+    summaryEl.appendChild(document.createTextNode(available.length + " lig · " + total + " takım"));
+    if (season) summaryEl.appendChild(document.createTextNode(" · " + season));
+    document.title = "Puan Durumu · " + available.map(function (league) {
+      return league.name;
+    }).join(" & ");
+  }
+
+  function showSkeleton() {
+    boardsEl.textContent = "";
+    emptyEl.hidden = true;
+
+    var board = el("section", "board");
+    var head = el("div", "board-head");
+    var headingLine = el("div", "sk-line");
+    headingLine.style.width = "124px";
+    head.appendChild(headingLine);
+    board.appendChild(head);
+
+    for (var leagueIndex = 0; leagueIndex < 2; leagueIndex += 1) {
+      for (var i = 0; i < 5; i += 1) {
+        var row = el("div", "skeleton-row");
+        row.appendChild(el("div", "sk-circle"));
+        var lines = el("div", "sk-lines");
+        lines.appendChild(el("div", "sk-line"));
+        lines.appendChild(el("div", "sk-line short"));
+        row.appendChild(lines);
+        row.appendChild(el("div", "sk-pill"));
+        board.appendChild(row);
+      }
+    }
+    boardsEl.appendChild(board);
+  }
+
+  function clearStatus() {
+    statusEl.textContent = "";
+  }
+
+  function showError(message, initial) {
+    statusEl.textContent = "";
+    var card = el("div", initial ? "error-card" : "error-banner");
+    card.appendChild(el("span", "", message));
+    var retry = el("button", "btn", "Tekrar dene");
+    retry.type = "button";
+    retry.addEventListener("click", function () { load(); });
+    card.appendChild(retry);
+    statusEl.appendChild(card);
+  }
+
+  function setUpdated(date) {
+    updatedEl.textContent = "Güncellendi " + timeFmt.format(date);
+  }
+
+  function setLoading(loading) {
+    progressEl.classList.toggle("active", loading);
+    boardsEl.setAttribute("aria-busy", String(loading));
+  }
+
+  function fetchFromHost(league, host, signal) {
+    var url = host + "/api/v1/soccer/leagues/sr:competition:" + league.id + "/seasons/latest/standings/lite";
+    return fetch(url, {
+      signal: signal,
+      cache: "no-store",
+      headers: { Accept: "application/json" }
+    }).then(function (response) {
+      if (!response.ok) throw new Error("İstek başarısız (" + response.status + ")");
+      return response.json();
+    });
+  }
+
+  function fetchRawLeague(league, signal, hostIndex) {
+    var index = hostIndex || 0;
+    return fetchFromHost(league, API_HOSTS[index], signal).then(function (payload) {
+      var rows = payload && payload.data;
+      if (!Array.isArray(rows) || !rows.length) {
+        throw new Error("Beklenmeyen yanıt");
+      }
+      return payload;
+    }).catch(function (error) {
+      if (error && error.name === "AbortError") throw error;
+      if (index + 1 < API_HOSTS.length) {
+        return fetchRawLeague(league, signal, index + 1);
+      }
+      throw error;
+    });
+  }
+
+  function fetchLeague(league, signal) {
+    return fetchRawLeague(league, signal).then(function (payload) {
+      var rows = payload.data;
+      rows.sort(function (a, b) { return a.rank - b.rank; });
+      var first = rows[0];
+      var parsed = splitLeagueName(first.leagueName, league.name);
+      return {
+        key: league.key,
+        id: league.id,
+        name: parsed.name,
+        season: parsed.season,
+        country: first.countryName || "Türkiye",
+        logo: leagueLogoUrl(league.id),
+        updated: first.date || null,
+        rows: rows
+      };
+    });
+  }
+
+  function load() {
+    setLoading(true);
+
+    var controller = new AbortController();
+    var timedOut = false;
+    var timeoutId = setTimeout(function () {
+      timedOut = true;
+      controller.abort();
+    }, 20000);
+
+    if (!hasData) showSkeleton();
+
+    Promise.allSettled(LEAGUES.map(function (league) {
+      return fetchLeague(league, controller.signal);
+    })).then(function (results) {
+      var failures = [];
+      var successes = 0;
+
+      results.forEach(function (result, index) {
+        if (result.status === "fulfilled") {
+          cached[result.value.key] = result.value;
+          successes += 1;
+        } else {
+          failures.push(LEAGUES[index]);
+        }
+      });
+
+      if (!successes) {
+        var error = results[0] && results[0].reason;
+        throw error || new Error("Puan durumu yüklenemedi");
+      }
+
+      hasData = true;
+      if (failures.length) {
+        showError(failures.map(function (league) {
+          return league.name;
+        }).join(" ve ") + " puan durumu yüklenemedi.");
+      } else {
+        clearStatus();
+      }
+
+      var nextFingerprint = JSON.stringify(cached);
+      if (nextFingerprint !== lastFingerprint) {
+        lastFingerprint = nextFingerprint;
+        render();
+      } else {
+        renderSummary(LEAGUES.map(function (league) {
+          return cached[league.key];
+        }).filter(Boolean));
+      }
+      setUpdated(new Date());
+    }).catch(function (error) {
+      if (error && error.name === "AbortError" && !timedOut) return;
+      console.error(error);
+      showError(
+        hasData
+          ? "Puan durumu yüklenemedi."
+          : "Puan durumu yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+        !hasData
+      );
+      if (!hasData) {
+        summaryEl.textContent = "Puan durumu yüklenemedi";
+        boardsEl.textContent = "";
+        emptyEl.hidden = true;
+      }
+    }).finally(function () {
+      clearTimeout(timeoutId);
+      setLoading(false);
+    });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
