@@ -19,35 +19,68 @@ function setTitle(title) {
   document.title = `${title} · istanbulmatematik`;
 }
 
-export function topicsView() {
-  document.title = "Konular · istanbulmatematik arşivi";
-  const topics = all(`
-    SELECT b.BaslikID, b.BaslikAdi, b.BaslikAktif, b.BaslikSiraID,
-           COUNT(z.YaziID) AS post_count,
-           SUM(CASE WHEN z.YaziAktif = 1 THEN 1 ELSE 0 END) AS active_count,
-           MAX(z.YaziTarih) AS last_date,
-           (SELECT y.Nick
-              FROM Yazilar z2
-              LEFT JOIN Yazarlar y ON y.YazarID = z2.YazarID
-             WHERE z2.BaslikID = b.BaslikID
-             ORDER BY z2.YaziTarih DESC LIMIT 1) AS last_nick
-    FROM Basliklar b
-    LEFT JOIN Yazilar z ON z.BaslikID = b.BaslikID
-    GROUP BY b.BaslikID
-    ORDER BY b.BaslikSiraID
-  `);
+export function topicsView(route) {
+  const authorId = Number(route.query.get("yazar")) || null;
+  const author = authorId ? one("SELECT * FROM Yazarlar WHERE YazarID = ?", [authorId]) : null;
+  if (authorId && !author) {
+    document.title = "Yazar bulunamadı · istanbulmatematik";
+    return `<div class="page">${emptyState("Yazar bulunamadı", "Bu yazar numarası veritabanında yok.")}</div>`;
+  }
+  const name = author ? authorName(author) : "";
+  document.title = author ? `${name} · Konular` : "Konular · istanbulmatematik arşivi";
+
+  const topics = author
+    ? all(`
+        SELECT b.BaslikID, b.BaslikAdi, b.BaslikAktif, b.BaslikSiraID,
+               COUNT(z.YaziID) AS post_count,
+               SUM(CASE WHEN z.YaziAktif = 1 THEN 1 ELSE 0 END) AS active_count,
+               MAX(z.YaziTarih) AS last_date,
+               ? AS last_nick
+        FROM Basliklar b
+        JOIN Yazilar z ON z.BaslikID = b.BaslikID AND z.YazarID = ?
+        GROUP BY b.BaslikID
+        ORDER BY post_count DESC, b.BaslikSiraID
+      `, [display(author.Nick), authorId])
+    : all(`
+        SELECT b.BaslikID, b.BaslikAdi, b.BaslikAktif, b.BaslikSiraID,
+               COUNT(z.YaziID) AS post_count,
+               SUM(CASE WHEN z.YaziAktif = 1 THEN 1 ELSE 0 END) AS active_count,
+               MAX(z.YaziTarih) AS last_date,
+               (SELECT y.Nick
+                  FROM Yazilar z2
+                  LEFT JOIN Yazarlar y ON y.YazarID = z2.YazarID
+                 WHERE z2.BaslikID = b.BaslikID
+                 ORDER BY z2.YaziTarih DESC LIMIT 1) AS last_nick
+        FROM Basliklar b
+        LEFT JOIN Yazilar z ON z.BaslikID = b.BaslikID
+        GROUP BY b.BaslikID
+        ORDER BY b.BaslikSiraID
+      `);
+  const total = topics.reduce((sum, row) => sum + Number(row.post_count), 0);
+
   return `<div class="page">
     ${pageHead({
-      eyebrow: "Forum arşivi",
-      title: "Konular",
-      intro: `${formatNumber(topics.length)} başlık, ${formatNumber(topics.reduce((sum, row) => sum + row.post_count, 0))} yazı. Arşiv başlıkları da gizlenmeden gösterilir.`,
+      eyebrow: author ? "Yazarın başlıkları" : "Forum arşivi",
+      title: author ? `${name} · Konular` : "Konular",
+      intro: author
+        ? `${name} tarafından yazılan ${formatNumber(topics.length)} başlık, ${formatNumber(total)} yazı. Bu sayfa yalnızca bu yazarın başlıklarını gösterir.`
+        : `${formatNumber(topics.length)} başlık, ${formatNumber(total)} yazı. Arşiv başlıkları da gizlenmeden gösterilir.`,
+      aside: author ? `<div class="card-meta" style="margin:0;padding:0;border:0"><a class="button secondary small" href="#/yazar/${authorId}">Profili aç</a><a class="button secondary small" href="#/konular">Tüm konular</a></div>` : "",
     })}
-    <div class="grid grid-4">${topics.map(topicCard).join("")}</div>
+    ${author ? `<div class="notice"><strong>${esc(name)}</strong> filtresi etkin. Başlık kartları yalnızca bu yazarın yazdığı mesajları gösterecek şekilde açılır.</div>` : ""}
+    ${topics.length ? `<div class="grid grid-4">${topics.map((topic) => topicCard(topic, { authorId })).join("")}</div>` : emptyState("Bu yazarın başlığı yok", "Yazarın herkese açık arşivde yazısı bulunmuyor.")}
   </div>`;
 }
 
 export function topicView(route) {
   const id = Number(route.parts[1]);
+  const requestedAuthorId = Number(route.query.get("yazar")) || null;
+  const filterAuthor = requestedAuthorId ? one("SELECT * FROM Yazarlar WHERE YazarID = ?", [requestedAuthorId]) : null;
+  if (requestedAuthorId && !filterAuthor) {
+    document.title = "Yazar bulunamadı · istanbulmatematik";
+    return `<div class="page">${emptyState("Yazar bulunamadı", "Bu yazar numarası veritabanında yok.")}</div>`;
+  }
+
   const topic = one(`
     SELECT b.*, COUNT(z.YaziID) AS post_count,
            SUM(CASE WHEN z.YaziAktif = 1 THEN 1 ELSE 0 END) AS active_count,
@@ -63,14 +96,20 @@ export function topicView(route) {
   }
 
   const title = display(topic.BaslikAdi) || `Başlık ${topic.BaslikID}`;
-  setTitle(title);
+  const filterName = filterAuthor ? authorName(filterAuthor) : "";
+  setTitle(filterAuthor ? `${title} · ${filterName}` : title);
   const perPage = 25;
   const sort = route.query.get("sort") === "asc" ? "asc" : "desc";
-  const total = Number(scalar("SELECT COUNT(*) FROM Yazilar WHERE BaslikID = ?", [id])) || 0;
+  const filteredStats = filterAuthor
+    ? one("SELECT COUNT(*) AS post_count, MIN(YaziTarih) AS first_date, MAX(YaziTarih) AS last_date FROM Yazilar WHERE BaslikID = ? AND YazarID = ?", [id, requestedAuthorId])
+    : null;
+  const total = Number(filterAuthor ? filteredStats?.post_count : scalar("SELECT COUNT(*) FROM Yazilar WHERE BaslikID = ?", [id])) || 0;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const page = Math.min(Math.max(1, Number(route.query.get("page")) || 1), totalPages);
   const offset = (page - 1) * perPage;
   const order = sort === "asc" ? "ASC" : "DESC";
+  const where = filterAuthor ? "z.BaslikID = ? AND z.YazarID = ?" : "z.BaslikID = ?";
+  const params = filterAuthor ? [id, requestedAuthorId, perPage, offset] : [id, perPage, offset];
 
   const posts = all(`
     SELECT z.*, y.Nick, y.YazarAdi, b.BaslikAdi, yl.YillikID, yl.YillikIsim, o.OgrtID AS HocaID, o.OgrtIsim
@@ -79,27 +118,32 @@ export function topicView(route) {
     LEFT JOIN Basliklar b ON b.BaslikID = z.BaslikID
     LEFT JOIN Yillik yl ON z.BaslikID = 5 AND trim(yl.YillikNo) = trim(z.YillikNo)
     LEFT JOIN OgretimUyeleri o ON z.BaslikID = 8 AND o.OgrtID = z.OgrtID
-    WHERE z.BaslikID = ?
+    WHERE ${where}
     ORDER BY z.YaziTarih ${order}, z.YaziID ${order}
     LIMIT ? OFFSET ?
-  `, [id, perPage, offset]);
+  `, params);
 
-  const hrefFor = (p) => buildHash(`/konu/${id}`, { page: p === 1 ? "" : p, sort: sort === "desc" ? "" : sort });
-  const sortLink = (label, value) => buildHash(`/konu/${id}`, { sort: value === "desc" ? "" : value });
+  const hrefFor = (p) => buildHash(`/konu/${id}`, { yazar: requestedAuthorId, page: p === 1 ? "" : p, sort: sort === "desc" ? "" : sort });
+  const sortLink = (value) => buildHash(`/konu/${id}`, { yazar: requestedAuthorId, sort: value === "desc" ? "" : value });
   const active = Number(topic.BaslikAktif) === 1;
+  const firstDate = filterAuthor ? filteredStats?.first_date : topic.first_date;
+  const lastDate = filterAuthor ? filteredStats?.last_date : topic.last_date;
 
   return `<div class="page">
-    ${breadcrumbs([{ href: "#/konular", label: "Konular" }, { label: title }])}
+    ${breadcrumbs([{ href: "#/konular", label: "Konular" }, ...(filterAuthor ? [{ href: `#/konular?yazar=${requestedAuthorId}`, label: filterName }, { label: title }] : [{ label: title }])])}
     ${pageHead({
-      eyebrow: `Başlık #${topic.BaslikID}`,
+      eyebrow: filterAuthor ? `Yazar filtresi · Başlık #${topic.BaslikID}` : `Başlık #${topic.BaslikID}`,
       title,
-      intro: `${formatNumber(total)} yazı${Number(topic.active_count) !== total ? ` (${formatNumber(topic.active_count)} yayında)` : ""} · ${formatDate(topic.first_date)} – ${formatDate(topic.last_date)}`,
-      aside: `<div class="card-meta" style="margin:0;padding:0;border:0">${statusBadge(active, "aktif başlık", "arşiv başlığı")}<a class="badge ${sort === "desc" ? "active" : ""}" href="${sortLink("En yeni", "desc")}">en yeni</a><a class="badge ${sort === "asc" ? "active" : ""}" href="${sortLink("En eski", "asc")}">en eski</a></div>`,
+      intro: filterAuthor
+        ? `${filterName} tarafından yazılan ${formatNumber(total)} yazı · ${formatDate(firstDate)} – ${formatDate(lastDate)}`
+        : `${formatNumber(total)} yazı${Number(topic.active_count) !== total ? ` (${formatNumber(topic.active_count)} yayında)` : ""} · ${formatDate(firstDate)} – ${formatDate(lastDate)}`,
+      aside: `<div class="card-meta" style="margin:0;padding:0;border:0">${statusBadge(active, "aktif başlık", "arşiv başlığı")}<a class="badge ${sort === "desc" ? "active" : ""}" href="${sortLink("desc")}">en yeni</a><a class="badge ${sort === "asc" ? "active" : ""}" href="${sortLink("asc")}">en eski</a></div>`,
     })}
+    ${filterAuthor ? `<div class="notice"><strong>${esc(filterName)}</strong> tarafından yazılan yazılar gösteriliyor. <a href="#/konu/${id}">Tüm başlık yazıları</a> · <a href="#/konular?yazar=${requestedAuthorId}">Yazarın konuları</a></div>` : ""}
     ${!active ? `<div class="notice">Bu başlık arşiv durumunda. İçindeki yazılar yine de görüntülenebilir.</div>` : ""}
     ${id === 5 ? `<div class="notice">Bu başlıktaki yazılar <a href="#/yillik/yazilar">yıllık yazıları</a> sayfasında ve ilgili kişilerin yıllık kayıtlarında da gösterilir.</div>` : ""}
     ${id === 8 ? `<div class="notice">Bu başlıktaki yazılar <a href="#/hocalar/yazilar">öğretim üyesi yazıları</a> sayfasında ve ilgili hocaların kayıtlarında da gösterilir.</div>` : ""}
-    <div class="post-list">${posts.length ? posts.map((post) => postCard(post)).join("") : emptyState("Bu başlıkta yazı yok")}</div>
+    <div class="post-list">${posts.length ? posts.map((post) => postCard(post)).join("") : emptyState(filterAuthor ? "Bu yazarın bu başlıkta yazısı yok" : "Bu başlıkta yazı yok")}</div>
     ${pagination(page, totalPages, hrefFor)}
     ${pageInfo(page, totalPages, total, "yazı")}
   </div>`;

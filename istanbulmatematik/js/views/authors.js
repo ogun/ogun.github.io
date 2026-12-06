@@ -7,7 +7,6 @@ import {
   emptyState,
   esc,
   formatBirthMonth,
-  formatDate,
   formatNumber,
   normalizeTr,
   pageHead,
@@ -47,7 +46,7 @@ export function authorsView(route) {
     ${pageHead({
       eyebrow: "Topluluk",
       title: "Yazarlar",
-      intro: `${formatNumber(rows.length)} kayıtlı yazar; ${formatNumber(writers)} kişi en az bir yazı yazmış. Arama nick, isim ve profil açıklamasında çalışır.`,
+      intro: `${formatNumber(rows.length)} herkese açık yazar profili; ${formatNumber(writers)} kişi en az bir yazı yazmış. Arama nick, isim ve profil açıklamasında çalışır.`,
     })}
     <form class="filters" data-filter-form data-route="/yazarlar">
       ${numberField("q", "Yazar ara", q, "nick, isim veya açıklama")}
@@ -78,19 +77,32 @@ export function authorView(route) {
            MAX(YaziTarih) AS last_date
     FROM Yazilar WHERE YazarID = ?
   `, [id]) ?? {};
-  const recent = all(`
-    SELECT z.*, y.Nick, y.YazarAdi, b.BaslikAdi, yl.YillikID, yl.YillikIsim, o.OgrtID AS HocaID, o.OgrtIsim
-    FROM Yazilar z
-    LEFT JOIN Yazarlar y ON y.YazarID = z.YazarID
-    LEFT JOIN Basliklar b ON b.BaslikID = z.BaslikID
-    LEFT JOIN Yillik yl ON z.BaslikID = 5 AND trim(yl.YillikNo) = trim(z.YillikNo)
-    LEFT JOIN OgretimUyeleri o ON z.BaslikID = 8 AND o.OgrtID = z.OgrtID
-    WHERE z.YazarID = ?
-    ORDER BY z.YaziTarih DESC LIMIT 8
-  `, [id]);
+  const totalPosts = Number(stats.post_count) || 0;
+  const topicCount = Number(one("SELECT COUNT(DISTINCT BaslikID) AS n FROM Yazilar WHERE YazarID = ?", [id])?.n) || 0;
   const yearbook = author.YazarAdi
     ? all("SELECT * FROM Yillik WHERE trim(YillikIsim) = ? ORDER BY YillikSene", [display(author.YazarAdi)])
     : [];
+
+  const perPage = 20;
+  const totalPages = Math.max(1, Math.ceil(totalPosts / perPage));
+  const page = Math.min(Math.max(1, Number(route.query.get("page")) || 1), totalPages);
+  const offset = (page - 1) * perPage;
+  const posts = totalPosts
+    ? all(`
+        SELECT z.*, y.Nick, y.YazarAdi, b.BaslikAdi, yl.YillikID, yl.YillikIsim,
+               o.OgrtID AS HocaID, o.OgrtIsim
+        FROM Yazilar z
+        LEFT JOIN Yazarlar y ON y.YazarID = z.YazarID
+        LEFT JOIN Basliklar b ON b.BaslikID = z.BaslikID
+        LEFT JOIN Yillik yl ON z.BaslikID = 5 AND trim(yl.YillikNo) = trim(z.YillikNo)
+        LEFT JOIN OgretimUyeleri o ON z.BaslikID = 8 AND o.OgrtID = z.OgrtID
+        WHERE z.YazarID = ?
+        ORDER BY z.YaziTarih DESC, z.YaziID DESC
+        LIMIT ? OFFSET ?
+      `, [id, perPage, offset])
+    : [];
+  const hrefFor = (p) => buildHash(`/yazar/${id}`, { page: p === 1 ? "" : p });
+  const topicsHref = buildHash("/konular", { yazar: id });
 
   return `<div class="page">
     ${breadcrumbs([{ href: "#/yazarlar", label: "Yazarlar" }, { label: name }])}
@@ -101,13 +113,15 @@ export function authorView(route) {
         <p class="nick">@${esc(display(author.Nick))}</p>
         <div class="profile-actions">
           ${statusBadge(author.YazarAktif, "aktif üye", "pasif üye")}
+          <a class="button secondary small" href="${topicsHref}">Konular (${formatNumber(topicCount)})</a>
         </div>
       </div>
     </header>
 
     <div class="stat-row">
-      <div class="stat-box"><strong>${formatNumber(stats.post_count)}</strong><span>yazı</span></div>
+      <div class="stat-box"><strong>${formatNumber(totalPosts)}</strong><span>yazı</span></div>
       <div class="stat-box"><strong>${formatNumber(stats.active_count)}</strong><span>yayında</span></div>
+      <div class="stat-box"><strong>${formatNumber(topicCount)}</strong><span>konu</span></div>
       <div class="stat-box"><strong>${formatNumber(yearbook.length)}</strong><span>yıllık eşleşmesi</span></div>
     </div>
 
@@ -120,8 +134,13 @@ export function authorView(route) {
           </div>
         </div>
         <div class="section" style="margin-top:24px">
-          <div class="section-head"><h2 class="section-title">Son yazılar</h2><a class="section-link" href="#/konular">Konular →</a></div>
-          <div class="post-list">${recent.length ? recent.map((post) => postCard(post, { showTopic: true, excerpt: true })).join("") : emptyState("Henüz yazı yok")}</div>
+          <div class="section-head">
+            <h2 class="section-title">Yazıları <span class="muted" style="font-family:var(--font-body);font-size:14px">(${formatNumber(totalPosts)})</span></h2>
+            <a class="section-link" href="${topicsHref}">Konular (${formatNumber(topicCount)}) →</a>
+          </div>
+          <div class="post-list">${posts.length ? posts.map((post) => postCard(post, { showTopic: true, excerpt: true })).join("") : emptyState("Henüz yazı yok")}</div>
+          ${pagination(page, totalPages, hrefFor)}
+          ${pageInfo(page, totalPages, totalPosts, "yazı")}
         </div>
       </div>
       <aside class="detail-side">

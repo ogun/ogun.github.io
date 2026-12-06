@@ -61,9 +61,15 @@ export function aboutView() {
           </p>
           <p>
             Gönderi, profil, fotoğraf, özgeçmiş ve tez metinlerinde bulunan e-posta adresleri
-            <code>[e-posta gizlendi]</code> ifadesiyle değiştirilmiştir. Doğum ve katılım tarihleri
-            gün bilgisi olmadan, yalnızca ay ve yıl olarak saklanır ve gösterilir.
+            <code>[e-posta gizlendi]</code> ifadesiyle değiştirilmiştir. Doğum ve katılım
+            tarihleri gün bilgisi olmadan, yalnızca ay ve yıl olarak saklanır ve gösterilir.
             Öğrenci numaraları arşiv sahibinin tercihiyle korunmuştur.
+          </p>
+          <h2 style="font-family:var(--font-display);font-size:26px;margin-top:26px">Yazar sayfaları</h2>
+          <p>
+            Her yazar sayfası, o yazarın bütün herkese açık mesajlarını sayfalayarak gösterir.
+            “Konular” düğmesi yalnızca o yazarın yazdığı başlıkları listeler; bir başlığa
+            girildiğinde de yalnızca o yazarın mesajları gösterilir.
           </p>
           <h2 style="font-family:var(--font-display);font-size:26px;margin-top:26px">Nasıl çalışır?</h2>
           <p>

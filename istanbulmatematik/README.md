@@ -39,9 +39,15 @@ Yayından çıkarılanlar:
 - Ham veri gezgini
 
 Doğum ve üyelik/katılım tarihleri gün bilgisi olmadan yalnızca **ay ve yıl**
-olarak saklanır ve gösterilir. Öğrenci numaraları arşiv sahibinin tercihiyle korunmuştur.
-Metinlerde bulunan e-posta adresleri `[e-posta gizlendi]` olarak
+olarak saklanır ve gösterilir. Öğrenci numaraları arşiv sahibinin tercihiyle
+korunmuştur. Metinlerde bulunan e-posta adresleri `[e-posta gizlendi]` olarak
 değiştirilmiştir.
+
+## Yazar sayfaları
+
+Her yazar sayfası o yazarın bütün herkese açık mesajlarını sayfalayarak
+gösterir. “Konular” düğmesi yalnızca o yazarın yazdığı başlıkları listeler;
+bir başlığa girildiğinde de yalnızca o yazarın mesajları gösterilir.
 
 ## Yapı
 

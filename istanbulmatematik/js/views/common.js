@@ -31,11 +31,12 @@ export function postCard(post, { showTopic = false, excerpt = false, showYearboo
   </article>`;
 }
 
-export function topicCard(topic) {
+export function topicCard(topic, { authorId = null } = {}) {
   const title = display(topic.BaslikAdi) || `Başlık ${topic.BaslikID}`;
   const last = topic.last_date ? formatDate(topic.last_date) : "Henüz yazı yok";
   const active = Number(topic.BaslikAktif) === 1;
-  return `<a class="card topic-card" href="#/konu/${topic.BaslikID}">
+  const href = authorId ? `#/konu/${topic.BaslikID}?yazar=${authorId}` : `#/konu/${topic.BaslikID}`;
+  return `<a class="card topic-card" href="${href}">
     <div class="topic-top">
       <h3 class="card-title">${esc(title)}</h3>
       <div class="count">${formatNumber(topic.post_count)}<small>yazı</small></div>
