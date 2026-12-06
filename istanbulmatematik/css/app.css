@@ -1492,11 +1492,12 @@ p { margin: 0 0 5px; padding: 0; color: #888; }
 .tab.active { color: #fff; border-color: #bc6247; }
 
 /* posts: original bol + date line */
-.post-list { gap: 0; }
+.post-list { gap: 0; grid-template-columns: minmax(0, 1fr); }
 .post {
   background: transparent;
   border: 0;
   margin: 0 0 18px;
+  min-width: 0;
   box-shadow: none;
 }
 .post-inner { padding: 0 0 8px; }
@@ -1505,10 +1506,12 @@ p { margin: 0 0 5px; padding: 0; color: #888; }
   font-size: 12px;
   font-weight: bold;
   line-height: 1.5;
+  min-width: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .post-body pre.kod {
+  width: 100%;
   max-width: 100%;
   margin: 8px 0;
   padding: 8px 10px;
