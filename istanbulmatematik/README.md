@@ -1,0 +1,61 @@
+# istanbulmatematik · herkese açık arşiv
+
+İstanbul Üniversitesi matematik öğrencilerinin 2006–2010 dönemine ait
+forum, yıllık, fotoğraf, öğretim üyesi ve tez kayıtlarını gösteren
+sunucusuz bir arşiv sitesi.
+
+## Çalıştırma
+
+Site statik dosyalardan oluşur. `file://` üzerinden açılmaz; SQLite dosyası
+`fetch` ile indirildiği ve WebAssembly kullanıldığı için bir HTTP sunucusu
+gerekir.
+
+```bash
+cd Release
+./serve.sh 8000
+```
+
+Ardından `http://127.0.0.1:8000` adresini açın.
+
+Herhangi bir statik hosting hizmetine `Release/` klasörünün içeriği
+yüklenebilir. Uygulama backend, API veya veritabanı sunucusu kullanmaz.
+
+## Veri kapsamı
+
+Bu klasördeki `data/iumat-public.sqlite` yalnızca herkese açık arşiv
+kayıtlarını içerir.
+
+Yayından çıkarılanlar:
+
+- Özel mesajlar
+- E-posta sütunları ve metin içindeki e-posta adresleri
+- Şifreler
+- IP adresleri
+- Transkript / TC kayıtları
+- Yazar ve yıllık başvuruları
+- Yönetici bilgileri
+- Son giriş / son hareket kayıtları
+- Yayında olmayan (gizli) içerikler
+- Ham veri gezgini
+
+Doğum ve üyelik/katılım tarihleri gün bilgisi olmadan yalnızca **ay ve yıl**
+olarak saklanır ve gösterilir. Öğrenci numaraları arşiv sahibinin tercihiyle korunmuştur.
+Metinlerde bulunan e-posta adresleri `[e-posta gizlendi]` olarak
+değiştirilmiştir.
+
+## Yapı
+
+```text
+Release/
+  index.html
+  favicon.svg
+  README.md
+  serve.sh
+  css/app.css
+  js/
+  data/iumat-public.sqlite
+  vendor/sql.js/
+```
+
+`sql.js` MIT lisansı altındadır; lisans metni
+`vendor/sql.js/LICENSE` dosyasındadır.
