@@ -1,4 +1,4 @@
-import { avatar, badge, buildHash, display, esc, formatBirthMonth, formatDate, formatNumber, photoPlaceholder, snippet, statusBadge, text } from "../ui.js";
+import { avatar, badge, buildHash, display, esc, formatBirthMonth, formatDate, formatNumber, formatNumericDateTime, photoPlaceholder, snippet, statusBadge, text } from "../ui.js";
 
 export function authorName(row) {
   return display(row.YazarAdi) || display(row.Nick) || "Silinmiş yazar";
@@ -7,26 +7,22 @@ export function authorName(row) {
 export function postCard(post, { showTopic = false, excerpt = false, showYearbook = true, showFaculty = true } = {}) {
   const name = authorName(post);
   const nick = display(post.Nick);
-  const date = formatDate(post.YaziTarih);
+  const date = formatNumericDateTime(post.YaziTarih);
   const topic = display(post.BaslikAdi);
-  return `<article class="post" id="yazi-${post.YaziID}">
+  return `<article class="post bol" id="yazi-${post.YaziID}">
     <div class="post-inner">
-      <header class="post-head">
-        <a href="#/yazar/${post.YazarID}" aria-hidden="true" tabindex="-1">${avatar(name, post.YazarID)}</a>
-        <div class="post-author">
-          <a class="name" href="#/yazar/${post.YazarID}">${esc(name)}</a>
-          ${nick ? `<span class="nick"> · @${esc(nick)}</span>` : ""}
-          <div class="post-date">${date} · ${statusBadge(post.YaziAktif, "yayında", "arşivde gizli")}</div>
-        </div>
-      </header>
       <div class="post-body">${text(excerpt ? snippet(post.YaziIcerik, 480) : post.YaziIcerik)}</div>
-      <footer class="post-foot">
+      <p class="date">
+        <a title="kim bu…" href="#/yazar/${post.YazarID}">${esc(nick || name)}</a>
+        <img src="images/timeicon.gif" alt=""> ${date}
+      </p>
+      <div class="post-links">
         ${showTopic && topic ? `<span>Başlık: <a href="#/konu/${post.BaslikID}">${esc(topic)}</a></span>` : ""}
         ${showYearbook && post.YillikID ? `<span>Yıllık: <a href="#/yillik/${post.YillikID}">${esc(display(post.YillikIsim) || "kayıt")}</a></span>` : ""}
         ${showFaculty && post.BaslikID === 8 && post.HocaID ? `<span>Hoca: <a href="#/hoca/${post.HocaID}">${esc(display(post.OgrtIsim) || "kayıt")}</a></span>` : ""}
-        <span>#${post.YaziID}</span>
+        <a href="#/yazi/${post.YaziID}">#${post.YaziID}</a>
         <a href="#/yazi/${post.YaziID}">${excerpt ? "devamını oku" : "kalıcı bağlantı"}</a>
-      </footer>
+      </div>
     </div>
   </article>`;
 }

@@ -80,7 +80,7 @@ export function thesisDetailView(route) {
       <div class="detail-main">
         <div class="card card-pad">
           <p class="eyebrow">${esc(display(row.TezTuru) || "Tez")} · ${esc(display(row.TezYili) || "—")}</p>
-          <h1 style="font-family:var(--font-display);font-size:clamp(28px,4vw,44px);line-height:1.12;margin-bottom:18px">${esc(title)}</h1>
+          <h1>${esc(title)}</h1>
           <div class="card-meta" style="margin:0 0 18px;padding:0;border:0">
             ${statusBadge(row.TezAktifMi, "yayında", "arşivde gizli")}
             ${row.TezURL ? `<span class="mono">kayıt: ${esc(display(row.TezURL))}</span>` : ""}

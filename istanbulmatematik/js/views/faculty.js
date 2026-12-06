@@ -154,7 +154,7 @@ export function facultyDetailView(route) {
             ${avatar(name, row.OgrtID, "xl")}
             <div>
               <p class="eyebrow" style="margin-bottom:4px">${esc(display(row.OgrtRutbe) || "Öğretim üyesi")}</p>
-              <h1 style="font-family:var(--font-display);font-size:clamp(30px,4vw,44px);margin:0">${esc(name)}</h1>
+              <h1>${esc(name)}</h1>
               <div class="profile-actions">
                 ${statusBadge(row.OgrtAktif, "aktif", "arşivde gizli")}
                 ${Number(row.OgrtEmekli) === 1 ? `<span class="badge archive">emekli</span>` : ""}

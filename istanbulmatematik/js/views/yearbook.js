@@ -170,34 +170,24 @@ export function yearbookEntryView(route) {
     ${breadcrumbs([{ href: "#/yillik", label: "Yıllık" }, { label: name }])}
     <div class="detail-layout">
       <div class="detail-main">
-        <div class="card card-pad">
-          <header class="profile-head">
-            ${avatar(name, row.YillikID, "xl")}
-            <div>
-              <p class="eyebrow" style="margin-bottom:4px">${esc(display(row.YillikSene))} sınıfı</p>
-              <h1 style="font-family:var(--font-display);font-size:clamp(30px,4vw,44px);margin:0">${esc(name)}</h1>
-              <div class="profile-actions">
-                ${badge(display(row.Mezun) || "Mezuniyet bilinmiyor", display(row.Mezun) === "Evet" ? "active" : "archive")}
-                ${statusBadge(row.YillikAktif, "yayında", "arşivde gizli")}
-                ${messages.length ? `<a class="button secondary small" href="#/yillik/yazilar?q=${encodeURIComponent(name)}">${formatNumber(messages.length)} yıllık yazısı</a>` : ""}
-              </div>
-            </div>
-          </header>
-          <div class="notice">
-            Bu kayıt bir yıllık girişidir. Orijinal fotoğraf dosyası arşivde bulunmadığı için
-            monogram gösteriliyor.
+        <div class="kimlik-wrap">
+          <div id="kimlik">
+            <div id="kimlik_resim">${avatar(name, row.YillikID, "xl")}</div>
+            <div id="kimlik_adsoyad">${esc(name)}</div>
+            <div id="kimlik_fakulte">İstanbul Üniversitesi</div>
+            <div id="kimlik_bolum">Matematik Bölümü</div>
+            <div id="kimlik_ogrno">${esc(display(row.YillikNo) || "—")}</div>
+            <div id="kimlik_dogum">${formatBirthMonth(row.YillikDogum)}</div>
+            <div id="kimlik_mezuniyet">${esc(display(row.YillikSene) || "—")}</div>
           </div>
-          <dl class="kv">
-            <dt>Sınıf</dt><dd>${esc(display(row.YillikSene) || "—")}</dd>
-            <dt>Okul no</dt><dd>${esc(display(row.YillikNo) || "—")}</dd>
-            <dt>Doğum</dt><dd>${formatBirthMonth(row.YillikDogum)}</dd>
-            <dt>Mezun</dt><dd>${esc(display(row.Mezun) || "—")}</dd>
-            <dt>Görsel</dt><dd class="mono">${esc(display(row.YillikResim) || "—")}</dd>
-          </dl>
+          <div class="profile-actions" style="margin:10px 0 12px">
+            ${badge(display(row.Mezun) || "Mezuniyet bilinmiyor", display(row.Mezun) === "Evet" ? "active" : "archive")}
+            ${messages.length ? `<a class="button secondary small" href="#/yillik/yazilar?q=${encodeURIComponent(name)}">${formatNumber(messages.length)} yıllık yazısı</a>` : ""}
+            <a class="button secondary small" href="#/yillik?yil=${encodeURIComponent(display(row.YillikSene))}">${esc(display(row.YillikSene))} sınıfı</a>
+          </div>
           <div class="card-meta">
             ${previous ? `<a href="#/yillik/${previous.YillikID}">← ${esc(display(previous.YillikIsim) || "önceki")}</a>` : ""}
             ${next ? `<a href="#/yillik/${next.YillikID}">${esc(display(next.YillikIsim) || "sonraki")} →</a>` : ""}
-            <a href="#/yillik?yil=${encodeURIComponent(display(row.YillikSene))}">${esc(display(row.YillikSene))} sınıfı</a>
           </div>
         </div>
 

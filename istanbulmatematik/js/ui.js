@@ -62,6 +62,14 @@ export function formatDate(value, { time = true } = {}) {
   return `${dateText} · ${m[4]}:${m[5]}`;
 }
 
+export function formatNumericDateTime(value) {
+  if (!value) return "";
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if (!match) return esc(String(value));
+  const [, year, month, day, hour = "00", minute = "00", second = "00"] = match;
+  return `${day}.${month}.${year} ${hour}:${minute}:${second}`;
+}
+
 export function formatBirthMonth(value) {
   if (!value) return "—";
   const match = String(value).match(/^(\d{4})-(\d{2})/);

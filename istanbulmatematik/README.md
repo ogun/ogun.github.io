@@ -54,10 +54,11 @@ bir başlığa girildiğinde de yalnızca o yazarın mesajları gösterilir.
 ```text
 Release/
   index.html
-  favicon.svg
+  favicon.ico
   README.md
   serve.sh
   css/app.css
+  images/            # orijinal RedBridge tema görselleri
   js/
   data/iumat-public.sqlite
   vendor/sql.js/
@@ -65,3 +66,7 @@ Release/
 
 `sql.js` MIT lisansı altındadır; lisans metni
 `vendor/sql.js/LICENSE` dosyasındadır.
+
+Görsel tasarım, arşivdeki orijinal **RedBridge / David Herreman** temasına
+dayanır. Orijinal banner, arka plan, sekme ve simge görselleri
+`images/` klasöründe yerel olarak tutulur.

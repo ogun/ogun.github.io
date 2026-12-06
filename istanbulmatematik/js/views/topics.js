@@ -137,7 +137,7 @@ export function topicView(route) {
       intro: filterAuthor
         ? `${filterName} tarafından yazılan ${formatNumber(total)} yazı · ${formatDate(firstDate)} – ${formatDate(lastDate)}`
         : `${formatNumber(total)} yazı${Number(topic.active_count) !== total ? ` (${formatNumber(topic.active_count)} yayında)` : ""} · ${formatDate(firstDate)} – ${formatDate(lastDate)}`,
-      aside: `<div class="card-meta" style="margin:0;padding:0;border:0">${statusBadge(active, "aktif başlık", "arşiv başlığı")}<a class="badge ${sort === "desc" ? "active" : ""}" href="${sortLink("desc")}">en yeni</a><a class="badge ${sort === "asc" ? "active" : ""}" href="${sortLink("asc")}">en eski</a></div>`,
+      aside: `<div class="topic-tools"><a class="${sort === "desc" ? "current" : ""}" href="${sortLink("desc")}">en yeni</a> | <a class="${sort === "asc" ? "current" : ""}" href="${sortLink("asc")}">en eski</a></div>`,
     })}
     ${filterAuthor ? `<div class="notice"><strong>${esc(filterName)}</strong> tarafından yazılan yazılar gösteriliyor. <a href="#/konu/${id}">Tüm başlık yazıları</a> · <a href="#/konular?yazar=${requestedAuthorId}">Yazarın konuları</a></div>` : ""}
     ${!active ? `<div class="notice">Bu başlık arşiv durumunda. İçindeki yazılar yine de görüntülenebilir.</div>` : ""}

@@ -3,88 +3,77 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#173f3f">
-  <meta name="description" content="İstanbul Üniversitesi matematik öğrencilerinin 2006–2010 arası herkese açık dijital arşivi: forum, yıllık, fotoğraflar, öğretim üyeleri ve tezler.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1e1f21">
+  <meta name="description" content="İstanbul Üniversitesi matematik öğrencilerinin 2006–2010 arası herkese açık dijital arşivi.">
   <title>istanbulmatematik · arşiv</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
   <a class="skip-link" href="#app">İçeriğe geç</a>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#/" aria-label="istanbulmatematik arşivi ana sayfa">
-        <span class="brand-mark" aria-hidden="true">İM</span>
-        <span class="brand-text">
-          <strong>istanbulmatematik</strong>
-          <small>2006–2010 dijital arşivi</small>
-        </span>
-      </a>
+  <div class="content">
+    <div class="topmenu">
+      <div class="date_" id="top-date">Arşiv</div>
+      <div class="right_"><a href="#/hakkinda">Hakkımızda</a> | <a href="#/arama">Arama</a></div>
+    </div>
 
-      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span></span><span></span><span></span>
-        <span class="sr-only">Menü</span>
-      </button>
-
-      <nav class="site-nav" id="site-nav" aria-label="Ana menü">
-        <a href="#/" data-nav="home">Ana Sayfa</a>
-        <a href="#/konular" data-nav="topics">Konular</a>
-        <a href="#/yazarlar" data-nav="authors">Yazarlar</a>
-        <a href="#/yillik" data-nav="yearbook">Yıllık</a>
-        <a href="#/fotograflar" data-nav="photos">Fotoğraflar</a>
-
-        <details class="nav-drop">
-          <summary data-nav="academic">Akademik</summary>
-          <div class="nav-drop-panel">
-            <a href="#/hocalar">Öğretim Üyeleri</a>
-            <a href="#/tezler">Tezler</a>
-          </div>
-        </details>
-
-        <a href="#/hakkinda" data-nav="about">Hakkında</a>
-      </nav>
-
-      <form class="global-search" data-global-search role="search">
-        <label class="sr-only" for="global-q">Arşivde ara</label>
-        <input id="global-q" name="q" type="search" placeholder="Arşivde ara…" autocomplete="off">
-        <button type="submit" aria-label="Ara">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg>
-        </button>
+    <div id="submenu">
+      <form action="#/arama" data-global-search role="search">
+        <div class="searchb">
+          <input type="text" name="q" id="global-q" size="31" class="text" autocomplete="off" placeholder="sitede ara">
+          <input type="submit" value="Ara" class="submit">
+        </div>
       </form>
-    </div>
-  </header>
-
-  <main id="app" tabindex="-1">
-    <div class="boot-screen" id="boot-screen">
-      <div class="boot-mark" aria-hidden="true">İM</div>
-      <h1>Arşiv açılıyor</h1>
-      <p>SQLite veritabanı tarayıcıya yükleniyor. Bu işlem birkaç saniye sürebilir.</p>
-      <div class="progress"><span id="boot-progress"></span></div>
-      <p class="boot-detail" id="boot-detail">sql.js hazırlanıyor…</p>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <p class="footer-brand">istanbulmatematik <span>arşiv</span></p>
-        <p>İstanbul Üniversitesi matematik öğrencilerinin 2006–2010 arası dijital hatırası.</p>
+      <div id="yer">
+        Herkese açık arşiv<br>
+        2006–2010 · İstanbul Üniversitesi Matematik
       </div>
-      <div class="footer-links">
-        <a href="#/hakkinda">Arşiv hakkında</a>
-        <a href="#/arama">Arama</a>
-      </div>
-      <p class="footer-warning">
-        Herkese açık arşiv. Özel mesajlar, e-posta adresleri, şifreler, IP adresleri,
-        transkript kayıtları ve başvurular yayından çıkarılmıştır.
-      </p>
-      <p class="footer-meta">
-        SQLite + sql.js · Yalnızca herkese açık arşiv kayıtları.
-      </p>
     </div>
-  </footer>
+
+    <a class="bridge" href="#/" aria-label="istanbulmatematik ana sayfa"></a>
+
+    <div id="menu">
+      <ul>
+        <li><a data-topic="1" href="#/konu/1"><span>haha hihi</span></a></li>
+        <li><a data-topic="2" href="#/konu/2"><span>günlük</span></a></li>
+        <li><a data-topic="11" href="#/konu/11"><span>sorular</span></a></li>
+        <li><a data-topic="10" href="#/konu/10"><span>programlama</span></a></li>
+        <li><a data-nav="photos" href="#/fotograflar"><span>fotoğraflar</span></a></li>
+        <li><a data-topic="6" href="#/konu/6"><span>duyurular</span></a></li>
+        <li><a data-nav="yearbook" href="#/yillik"><span>yıllık</span></a></li>
+        <li><a data-nav="faculty" href="#/hocalar"><span>öğretim üyeleri</span></a></li>
+        <li><a data-nav="authors" href="#/yazarlar"><span>yazarlar</span></a></li>
+        <li><a data-nav="theses" href="#/tezler"><span>tezler</span></a></li>
+      </ul>
+    </div>
+
+    <div class="right" id="sidebar"></div>
+
+    <div class="center">
+      <main id="app" tabindex="-1">
+        <div class="boot-screen" id="boot-screen">
+          <div class="boot-mark" aria-hidden="true">İM</div>
+          <h1>Arşiv açılıyor</h1>
+          <p>Veritabanı tarayıcıya yükleniyor…</p>
+          <div class="progress"><span id="boot-progress"></span></div>
+          <p class="boot-detail" id="boot-detail">sql.js hazırlanıyor…</p>
+        </div>
+      </main>
+    </div>
+
+    <div class="footer">
+      <div class="padding">
+        © Tüm hakları saklıdır. Dizayn: <a href="http://www.free-css-templates.com/" target="_blank" rel="noreferrer">David Herreman</a>
+        · Kodlayan: Kemal Ogün Işık · Resimler: Murat Başbuğ · Arşiv uyarlaması.<br>
+        <a href="#/hakkinda">Hakkımızda</a> |
+        <a href="#/arama">Arama</a> |
+        <a href="#/yillik">Yıllık</a> |
+        <a href="#/hocalar">Öğretim Üyeleri</a>
+      </div>
+    </div>
+  </div>
 
   <noscript>
     <p class="noscript">Bu arşiv tarayıcıda JavaScript ve WebAssembly ile çalışır. Lütfen JavaScript'i etkinleştirin.</p>

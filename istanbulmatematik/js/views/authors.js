@@ -106,23 +106,25 @@ export function authorView(route) {
 
   return `<div class="page">
     ${breadcrumbs([{ href: "#/yazarlar", label: "Yazarlar" }, { label: name }])}
-    <header class="profile-head">
-      ${avatar(name, author.YazarID, "xl")}
-      <div>
-        <h1>${esc(name)}</h1>
-        <p class="nick">@${esc(display(author.Nick))}</p>
-        <div class="profile-actions">
-          ${statusBadge(author.YazarAktif, "aktif üye", "pasif üye")}
-          <a class="button secondary small" href="${topicsHref}">Konular (${formatNumber(topicCount)})</a>
-        </div>
-      </div>
-    </header>
+    <div id="kimlik">
+      <div id="kimlik_resim">${avatar(name, author.YazarID, "xl")}</div>
+      <div id="kimlik_adsoyad">${esc(name)}</div>
+      <div id="kimlik_fakulte">İstanbul Üniversitesi</div>
+      <div id="kimlik_bolum">Matematik Bölümü</div>
+      <div id="kimlik_ogrno">${esc(display(author.OkulNo) || "—")}</div>
+      <div id="kimlik_dogum">${formatBirthMonth(author.DogumTarihi)}</div>
+      <div id="kimlik_mezuniyet">${yearbook.length ? esc(display(yearbook[0].YillikSene)) : "—"}</div>
+    </div>
+    <div class="profile-actions" style="margin:10px 0 12px">
+      <a class="button secondary small" href="${topicsHref}">Konular (${formatNumber(topicCount)})</a>
+      <a class="button secondary small" href="#/yazarlar">Tüm yazarlar</a>
+    </div>
 
     <div class="stat-row">
       <div class="stat-box"><strong>${formatNumber(totalPosts)}</strong><span>yazı</span></div>
-      <div class="stat-box"><strong>${formatNumber(stats.active_count)}</strong><span>yayında</span></div>
       <div class="stat-box"><strong>${formatNumber(topicCount)}</strong><span>konu</span></div>
       <div class="stat-box"><strong>${formatNumber(yearbook.length)}</strong><span>yıllık eşleşmesi</span></div>
+      <div class="stat-box"><strong>${esc(display(author.Nick))}</strong><span>nick</span></div>
     </div>
 
     <div class="detail-layout">

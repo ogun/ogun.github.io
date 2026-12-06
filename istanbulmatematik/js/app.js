@@ -11,6 +11,7 @@ import { thesesView, thesisDetailView } from "./views/theses.js";
 import { searchView } from "./views/search.js";
 import { aboutView } from "./views/about.js";
 import { notFoundView } from "./views/notfound.js";
+import { renderSidebar } from "./sidebar.js";
 
 const app = document.getElementById("app");
 const header = document.querySelector(".site-header");
@@ -18,6 +19,17 @@ const menuToggle = document.getElementById("menu-toggle");
 const globalSearch = document.querySelector("[data-global-search]");
 const globalInput = document.getElementById("global-q");
 let currentRoute = parseRoute();
+
+const days = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+function setTopDate() {
+  const el = document.getElementById("top-date");
+  if (!el) return;
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, "0");
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  el.textContent = `${days[now.getDay()]}, ${dd}.${mm}.${now.getFullYear()}`;
+}
+setTopDate();
 
 function viewFor(route) {
   const [section, id] = route.parts;
@@ -133,6 +145,7 @@ async function boot() {
       if (detail) detail.textContent = label;
     });
     if (detail) detail.textContent = "arşiv hazır";
+    renderSidebar();
     startRouter(render);
   } catch (error) {
     console.error(error);

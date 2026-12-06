@@ -29,7 +29,7 @@ export function aboutView() {
     <div class="detail-layout">
       <div class="detail-main">
         <div class="card card-pad">
-          <h2 style="font-family:var(--font-display);font-size:26px">Bu arşiv nedir?</h2>
+          <h2>Bu arşiv nedir?</h2>
           <p>
             Veriler, 2010 yılında alınmış bir SQL Server yedeğinden çevrildi. Site bir dönem
             <strong>istanbulmatematik.com</strong> ve <strong>iumat.net</strong> adreslerinde
@@ -53,7 +53,7 @@ export function aboutView() {
             eşleştirilerek ilgili hocanın sayfasına bağlanır. Bütün hoca yazıları
             <a href="#/hocalar/yazilar">Hoca yazıları</a> sekmesinde toplanır.
           </p>
-          <h2 style="font-family:var(--font-display);font-size:26px;margin-top:26px">Herkese açık sürüm</h2>
+          <h2 style="margin-top:26px">Herkese açık sürüm</h2>
           <p>
             Bu sürüm yalnızca herkese açık arşiv kayıtlarını içerir. Özel mesajlar,
             e-posta adresleri, şifreler, IP adresleri, transkript kayıtları, başvurular,
@@ -65,20 +65,20 @@ export function aboutView() {
             tarihleri gün bilgisi olmadan, yalnızca ay ve yıl olarak saklanır ve gösterilir.
             Öğrenci numaraları arşiv sahibinin tercihiyle korunmuştur.
           </p>
-          <h2 style="font-family:var(--font-display);font-size:26px;margin-top:26px">Yazar sayfaları</h2>
+          <h2 style="margin-top:26px">Yazar sayfaları</h2>
           <p>
             Her yazar sayfası, o yazarın bütün herkese açık mesajlarını sayfalayarak gösterir.
             “Konular” düğmesi yalnızca o yazarın yazdığı başlıkları listeler; bir başlığa
             girildiğinde de yalnızca o yazarın mesajları gösterilir.
           </p>
-          <h2 style="font-family:var(--font-display);font-size:26px;margin-top:26px">Nasıl çalışır?</h2>
+          <h2 style="margin-top:26px">Nasıl çalışır?</h2>
           <p>
             Bu sayfa sunucusuz bir uygulamadır. Herkese açık SQLite dosyası tarayıcıya indirilir
             ve <code>sql.js</code> (WebAssembly) ile bellekte okunur. Arama, filtreleme ve
             sayfalama tamamen istemci tarafında çalışır. Hiçbir veri ikinci bir sunucuya
             gönderilmez.
           </p>
-          <h2 style="font-family:var(--font-display);font-size:26px;margin-top:26px">Görseller</h2>
+          <h2 style="margin-top:26px">Görseller</h2>
           <p>
             Orijinal profil, yıllık ve fotoğraf dosyaları yedekte bulunmuyor. Veritabanı yalnızca
             dosya yollarını ve açıklamaları saklıyor. Bu yüzden monogram ve arşiv kartları

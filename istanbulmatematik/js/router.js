@@ -46,10 +46,10 @@ export const NAV_SECTION = {
   yazar: "authors",
   yillik: "yearbook",
   fotograflar: "photos",
-  hocalar: "academic",
-  hoca: "academic",
-  tezler: "academic",
-  tez: "academic",
+  hocalar: "faculty",
+  hoca: "faculty",
+  tezler: "theses",
+  tez: "theses",
   hakkinda: "about",
 };
 
@@ -57,6 +57,10 @@ export function updateActiveNav(route) {
   const section = NAV_SECTION[route.parts[0] ?? ""] ?? null;
   for (const link of document.querySelectorAll("[data-nav]")) {
     link.classList.toggle("active", Boolean(section) && link.dataset.nav === section);
+  }
+  const topicId = route.parts[0] === "konu" ? route.parts[1] : null;
+  for (const link of document.querySelectorAll("[data-topic]")) {
+    link.classList.toggle("current", Boolean(topicId) && link.dataset.topic === topicId);
   }
 }
 
