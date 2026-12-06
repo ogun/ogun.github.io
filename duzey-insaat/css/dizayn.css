@@ -1,0 +1,116 @@
+@charset "utf-8";
+/* CSS Document */
+
+body {
+  color: #0F6FA2;
+  margin: 0px;
+  background: url(../images/bg.gif) repeat-x #0B5882; }
+a {
+  color: #0F6FA2; }
+
+a:hover {
+  text-decoration:none; }
+  
+p {
+  font: 14px "Trebuchet MS", Verdana, Arial, Helvetica, sans-serif;
+  text-indent: 20px;
+  padding:10px; }
+
+p:first-letter {
+  font-size: x-large; }
+
+h2 {
+  font-weight: bolder;
+  font: 20px "Trebuchet MS", Verdana, Arial, Helvetica, sans-serif; }
+
+ul {font: 14px "Trebuchet MS", Verdana, Arial, Helvetica, sans-serif; }
+li {font: 14px "Trebuchet MS", Verdana, Arial, Helvetica, sans-serif; }
+    
+.icerik  {
+  width: 800px;
+  margin: 0 auto; }
+    
+.logo {
+  background: url(../images/logo.jpg) no-repeat;
+  height: 241px; }
+  
+.buton {
+  text-align:center;
+  position: relative;
+  width: 595px;
+  padding:0;
+  margin: 0 auto;
+  height:40px;
+  vertical-align:top;}
+  
+    
+.orta {
+  background: url(../images/orta_bg.gif) no-repeat white;
+  width: 680px;
+  margin: 0 auto;
+  text-align:justify;
+  padding: 20px; }
+  
+.footer {
+  color: white;
+  width: 720px;
+  height:94px;
+  margin: 0 auto;
+  line-height: 150%;
+  font-size:small;
+  text-align:center;
+  font-family:Verdana, Arial, Helvetica, sans-serif; }
+  
+.iletisim {
+  border: #999999 1px solid;
+  width: 280px; }
+
+.iletisim_mesaj {
+  border: #999999 1px solid;
+  width: 460px;
+  height:200px;}
+
+.iletisim:focus {
+  background-color:#FFFFCC; }
+
+.iletisim_mesaj:focus {
+  background-color:#FFFFCC; }
+  
+#mail {
+  border: #000000 1px solid; }  
+  
+.projeler caption {
+  padding: 0 0 5px 0;
+  font: 14px "Trebuchet MS", Verdana, Arial, Helvetica, sans-serif;
+  text-align: center; }
+  
+.projeler th {
+  font: bold 11px "Trebuchet MS", Verdana, Arial, Helvetica, sans-serif;
+  color: #474747;
+  border-bottom:1px solid #E0E0E0;
+  border-right:1px solid #E0E0E0;
+  border-top:1px solid #E0E0E0;
+  letter-spacing: 2px;
+  text-align: left;
+  padding: 6px;
+  background: #F3F3F3 url(../images/tablo_th.gif) repeat-x; }  
+  
+.projeler td{
+  border-bottom:1px solid #E0E0E0;
+  border-right:1px solid #E0E0E0;
+  background: #fff;
+  padding: 6px;
+  color: #474747;
+  font:11px "Trebuchet MS", Verdana, Arial, Helvetica, sans-serif; }
+
+.intro {
+  display: block;
+  width: 343px;
+  height: 274px; }
+
+.kroki {
+  display: block;
+  border: 0;
+  width: 680px;
+  height: 400px; }
+ 
