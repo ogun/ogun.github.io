@@ -1508,6 +1508,27 @@ p { margin: 0 0 5px; padding: 0; color: #888; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.post-body pre.kod {
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  background: #1e1f21;
+  border: 1px solid #555;
+  border-left: 3px solid #bc6247;
+  color: #ddd;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: normal;
+  line-height: 1.45;
+  white-space: pre;
+  overflow-wrap: normal;
+  tab-size: 4;
+}
+.post-body pre.kod code {
+  color: inherit;
+  font: inherit;
+}
 .post .date {
   border-top: 1px solid #555;
   color: #ccc;

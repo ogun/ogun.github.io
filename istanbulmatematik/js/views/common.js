@@ -1,4 +1,4 @@
-import { avatar, badge, buildHash, display, esc, formatBirthMonth, formatDate, formatNumber, formatNumericDateTime, photoPlaceholder, snippet, statusBadge, text } from "../ui.js";
+import { avatar, badge, buildHash, display, esc, formatBirthMonth, formatDate, formatNumber, formatNumericDateTime, photoPlaceholder, richText, snippet, statusBadge } from "../ui.js";
 
 export function authorName(row) {
   return display(row.YazarAdi) || display(row.Nick) || "Silinmiş yazar";
@@ -11,7 +11,7 @@ export function postCard(post, { showTopic = false, excerpt = false, showYearboo
   const topic = display(post.BaslikAdi);
   return `<article class="post bol" id="yazi-${post.YaziID}">
     <div class="post-inner">
-      <div class="post-body">${text(excerpt ? snippet(post.YaziIcerik, 480) : post.YaziIcerik)}</div>
+      <div class="post-body">${excerpt ? esc(snippet(post.YaziIcerik, 480)) : richText(post.YaziIcerik)}</div>
       <p class="date">
         <a title="kim bu…" href="#/yazar/${post.YazarID}">${esc(nick || name)}</a>
         <img src="images/timeicon.gif" alt=""> ${date}

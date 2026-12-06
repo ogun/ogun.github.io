@@ -11,6 +11,7 @@ import {
   pageHead,
   pageInfo,
   pagination,
+  plainText,
 } from "../ui.js";
 
 const KINDS = [
@@ -91,8 +92,8 @@ export function searchView(route) {
           ${badge(KIND_LABEL.get(row.kind_key) || row.kind, "active")}
           ${row.date ? `<span class="tiny muted">${["yearbook", "faculty", "author"].includes(row.kind_key) ? formatBirthMonth(row.date) : formatDate(row.date)}</span>` : ""}
         </div>
-        <h3><a href="${esc(row.route)}">${esc(row.title || "(başlıksız)")}</a></h3>
-        ${row.snippet ? `<p>${esc(row.snippet)}</p>` : ""}<div class="result-meta">${esc(row.subtitle || "")}</div>
+        <h3><a href="${esc(row.route)}">${esc(plainText(row.title || "(başlıksız)"))}</a></h3>
+        ${row.snippet ? `<p>${esc(plainText(row.snippet))}</p>` : ""}<div class="result-meta">${esc(row.subtitle || "")}</div>
       </article>`).join("")}</div>` : emptyState("Sonuç bulunamadı", "Farklı bir kelime veya daha genel bir ifade deneyin.")}
       ${pagination(safePage, totalPages, hrefFor)}
       ${pageInfo(safePage, totalPages, total, "sonuç")}

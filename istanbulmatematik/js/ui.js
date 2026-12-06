@@ -27,12 +27,39 @@ export function text(value) {
   return esc(display(value));
 }
 
+function stripCodeTags(value) {
+  return String(value ?? "")
+    .replace(/&lt;\/?kod&gt;/gi, "")
+    .replace(/&lt;\/?kod&(?:hellip;|#8230;)/gi, "");
+}
+
+export function plainText(value) {
+  return display(stripCodeTags(value));
+}
+
+export function richText(value) {
+  const source = String(value ?? "");
+  const codeBlock = /&lt;kod&gt;([\s\S]*?)&lt;\/kod&gt;/gi;
+  const parts = [];
+  let last = 0;
+  for (const match of source.matchAll(codeBlock)) {
+    const before = display(source.slice(last, match.index)).replace(/^\n+/, "").replace(/\n+$/, "");
+    parts.push(esc(before));
+    const code = display(match[1]).replace(/^\n+/, "").replace(/\n+$/, "");
+    parts.push(`<pre class="kod"><code>${esc(code)}</code></pre>`);
+    last = match.index + match[0].length;
+  }
+  const after = display(source.slice(last)).replace(/^\n+/, "").replace(/\n+$/, "");
+  parts.push(esc(after));
+  return parts.join("");
+}
+
 export function oneLine(value) {
   return display(value).replace(/\s+/g, " ").trim();
 }
 
 export function snippet(value, limit = 230) {
-  const s = oneLine(value);
+  const s = plainText(value).replace(/\s+/g, " ").trim();
   return s.length > limit ? s.slice(0, limit - 1).trimEnd() + "…" : s;
 }
 
