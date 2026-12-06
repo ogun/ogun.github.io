@@ -12,6 +12,7 @@ import { searchView } from "./views/search.js";
 import { aboutView } from "./views/about.js";
 import { notFoundView } from "./views/notfound.js";
 import { renderSidebar } from "./sidebar.js";
+import { initBridgeSlider } from "./bridge-slider.js";
 
 const app = document.getElementById("app");
 const header = document.querySelector(".site-header");
@@ -30,6 +31,7 @@ function setTopDate() {
   el.textContent = `${days[now.getDay()]}, ${dd}.${mm}.${now.getFullYear()}`;
 }
 setTopDate();
+initBridgeSlider();
 
 function viewFor(route) {
   const [section, id] = route.parts;
